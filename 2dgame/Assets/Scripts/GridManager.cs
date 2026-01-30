@@ -45,11 +45,17 @@ public class GridManager : MonoBehaviour
 
     void CreateBlockAt(int x, int y)
     {
+        
+        Block newBlock = ObjectPooler.Instance.GetBlock(); // YENÝ: Havuzdan al
+
         Vector3 spawnPos = new Vector3(x, M + 2, 0);
-        Block newBlock = Instantiate(blockPrefab, spawnPos, Quaternion.identity, transform);
+        newBlock.transform.position = spawnPos;
+        newBlock.transform.rotation = Quaternion.identity;
+
         int rand = Random.Range(0, K);
         ColorSet set = colorSets[rand];
         newBlock.SetBlockData(x, y, rand, set.defaultSprite, set.iconA, set.iconB, set.iconC);
+
         _grid[x, y] = newBlock;
         StartCoroutine(MoveBlockSmoothly(newBlock, new Vector3(x, y, 0)));
     }
@@ -72,13 +78,15 @@ public class GridManager : MonoBehaviour
     {
         if (_isProcessing) return;
         List<Block> group = GetMatchGroup(clicked);
+
         if (group.Count >= 2)
         {
             _isProcessing = true;
             foreach (Block b in group)
             {
                 _grid[b.x, b.y] = null;
-                Destroy(b.gameObject);
+                
+                ObjectPooler.Instance.ReturnBlock(b); 
             }
             ApplyGravity();
         }
